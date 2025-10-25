@@ -1,0 +1,8 @@
+{
+  "train_number": "714",
+  "lead_loco": "2104",
+  "cars": ["9024", "9802", "9012", "9014", "9801", "9016"],
+  "cab_car": "8314",
+  "notes": "Midday single-leg set",
+  "orientation": "push-pull"
+}

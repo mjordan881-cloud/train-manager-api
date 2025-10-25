@@ -1,0 +1,8 @@
+{
+  "train_number": "723",
+  "lead_loco": "2102",
+  "cars": ["8018", "8006", "8802"],
+  "cab_car": "6964",
+  "notes": "Four-car bi-level set — cab car corrected (6964)",
+  "orientation": "push-pull"
+}

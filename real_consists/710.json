@@ -1,0 +1,8 @@
+{
+  "train_number": "710",
+  "lead_loco": "2002",
+  "cars": ["5009", "8007", "8015", "8809", "8008"],
+  "cab_car": "8305",
+  "notes": "Bakersfield–Oakland run",
+  "orientation": "push-pull"
+}

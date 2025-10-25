@@ -1,0 +1,8 @@
+{
+  "train_number": "7113",
+  "lead_loco": "2106",
+  "cars": ["8022", "8201", "8810"],
+  "cab_car": "8302",
+  "notes": "Oakland–Sacramento loop consist",
+  "orientation": "push-pull"
+}

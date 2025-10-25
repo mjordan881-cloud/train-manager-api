@@ -1,0 +1,8 @@
+{
+  "train_number": "737",
+  "lead_loco": "2001",
+  "cars": ["8031", "8203", "8813"],
+  "cab_car": "8304",
+  "notes": "Sacramento–San Jose loop",
+  "orientation": "push-pull"
+}

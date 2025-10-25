@@ -1,0 +1,8 @@
+{
+  "train_number": "712",
+  "lead_loco": "2006",
+  "cars": ["6361", "8009", "8807", "8010", "8002"],
+  "cab_car": "8311",
+  "notes": "Shared protect consist (pull–push orientation)",
+  "orientation": "pull-push"
+}

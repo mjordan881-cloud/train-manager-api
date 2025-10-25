@@ -1,0 +1,8 @@
+{
+  "train_number": "724",
+  "lead_loco": "2123",
+  "cars": ["8030", "8013", "8801", "8005", "8023"],
+  "cab_car": "8307",
+  "notes": "Capitol crossover consist",
+  "orientation": "push-pull"
+}

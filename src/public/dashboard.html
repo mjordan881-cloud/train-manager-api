@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🚆 Drummac Train Manager — Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0e1013;
+      color: #e8e8e8;
+      margin: 0;
+      padding: 0;
+      transition: background 0.3s;
+    }
+    header {
+      background: #1e2329;
+      padding: 20px;
+      font-size: 24px;
+      color: #00b4d8;
+      text-align: center;
+      border-bottom: 2px solid #00b4d8;
+    }
+    .controls {
+      text-align: center;
+      margin: 10px 0;
+    }
+    .toggle-btn {
+      background: #1f242a;
+      color: #00b4d8;
+      border: 1px solid #00b4d8;
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin: 0 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn:hover {
+      background: #00b4d8;
+      color: #0e1013;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #161a1e;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #2b2f36;
+    }
+    th {
+      background: #1f242a;
+      color: #00b4d8;
+    }
+    tr:hover {
+      background: #23282f;
+    }
+    .hidden {
+      display: none;
+    }
+    .op-insert { color: #8cff66; }
+    .op-update { color: #ffcc00; }
+    .op-delete { color: #ff6666; }
+    .status-open { color: #ff4444; font-weight: bold; }
+    .status-in_progress { color: #ffcc00; font-weight: bold; }
+    .status-closed { color: #66ff99; font-weight: bold; }
+    footer {
+      text-align: center;
+      color: #888;
+      padding: 10px;
+      font-size: 12px;
+      border-top: 1px solid #1e2329;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <img src="drummac_logo.png" alt="Drummac Logo" 
+       style="height:50px;vertical-align:middle;margin-right:10px;">
+  Train Manager Dashboard
+</header>
+
+  <div class="controls">
+<!-- 🌍 Live Train Status Map Panel -->
+<div id="mapPanel">
+  <h2 style="text-align:center;color:#00b4d8;">🌍 Live Train Status Map</h2>
+  <div id="map" style="height:500px;border:2px solid #00b4d8;border-radius:10px;margin:10px;"></div>
+</div>
+
+    <button class="toggle-btn" onclick="togglePanel('auditPanel')">🧭 Toggle Recent Activity</button>
+    <button class="toggle-btn" onclick="togglePanel('workOrdersPanel')">📋 Toggle Work Orders</button>
+  </div>
+<!-- 📁 Inspection Upload Summary Panel -->
+<div id="inspectionPanel">
+<div id="inspectionFilters" style="text-align:center;margin-bottom:10px;">
+  <label for="trainDropdown">Train #:</label>
+  <select id="trainDropdown" style="margin-right:10px;padding:5px;border-radius:4px;border:1px solid #00b4d8;background:#161a1e;color:#e8e8e8;">
+    <option value="">All Trains</option>
+  </select>
+
+  <label for="fileTypeDropdown">File Type:</label>
+  <select id="fileTypeDropdown" style="margin-right:10px;padding:5px;border-radius:4px;border:1px solid #00b4d8;background:#161a1e;color:#e8e8e8;">
+    <option value="">All Types</option>
+    <option value="MAP 9">MAP 9</option>
+    <option value="MAP 10C">MAP 10C</option>
+    <option value="MAP 100">MAP 100</option>
+    <option value="MAP 1173">MAP 1173</option>
+    <option value="Locomotive Template">Locomotive Template</option>
+    <option value="Cover Sheet">Cover Sheet</option>
+  </select>
+
+  <label for="dateFilter">Date:</label>
+  <input type="date" id="dateFilter" style="margin-right:10px;padding:5px;border-radius:4px;border:1px solid #00b4d8;background:#161a1e;color:#e8e8e8;">
+
+  <button class="toggle-btn" onclick="applyInspectionFilter()">🔍 Filter</button>
+  <button class="toggle-btn" onclick="resetInspectionFilter()">♻️ Reset</button>
+</div>
+
+  <label for="dateFilter">Date:</label>
+  <input type="date" id="dateFilter" style="margin-right:10px;padding:5px;border-radius:4px;border:1px solid #00b4d8;background:#161a1e;color:#e8e8e8;">
+
+  <button class="toggle-btn" onclick="applyInspectionFilter()">🔍 Filter</button>
+  <button class="toggle-btn" onclick="resetInspectionFilter()">♻️ Reset</button>
+</div>
+
+  <h2 style="text-align:center;color:#00b4d8;">📁 Inspection Upload Summary</h2>
+  <table id="inspectionTable">
+    <thead>
+      <tr>
+        <th>Train</th>
+        <th>Date</th>
+        <th>Shift</th>
+        <th>File Type</th>
+        <th>Uploaded By</th>
+        <th>Status</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="7">Loading...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+  <div class="grid">
+    <!-- 🧭 Recent Activity Panel -->
+    <div id="auditPanel">
+      <h2 style="text-align:center;color:#00b4d8;">🧭 Recent Activity</h2>
+      <table id="auditTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Table</th>
+            <th>Operation</th>
+            <th>Train</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 🧰 Active Work Orders Panel -->
+    <div id="workOrdersPanel">
+      <h2 style="text-align:center;color:#00b4d8;">📋 Active Work Orders</h2>
+      <table id="workOrdersTable">
+        <thead>
+          <tr>
+            <th>WO #</th>
+            <th>Train</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="6">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Train Manager v1.0 — Live System Dashboard</footer>
+
+  <script>
+    // Toggle panel visibility
+    function togglePanel(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    // Fetch and populate audit logs
+    async function fetchAuditLogs() {
+      try {
+        const res = await fetch('http://localhost:5000/api/auditlogs');
+        const data = await res.json();
+        const tbody = document.querySelector('#auditTable tbody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5">No recent activity</td></tr>';
+          return;
+        }
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${new Date(row.created_at).toLocaleString()}</td>
+            <td>${row.table_name}</td>
+            <td class="op-${row.operation}">${row.operation.toUpperCase()}</td>
+            <td>${row.train_number || '-'}</td>
+            <td>${row.title || row.description || '—'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Fetch audit logs error:', err);
+      }
+    }
+
+    // Fetch and populate work orders
+    async function fetchWorkOrders() {
+      try {
+        const res = await fetch('http://localhost:5000/api/workorders');
+        const data = await res.json();
+        const tbody = document.querySelector('#workOrdersTable tbody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6">No active work orders</td></tr>';
+          return;
+        }
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.wo_number}</td>
+            <td>${row.train_number || '-'}</td>
+            <td>${row.title}</td>
+            <td class="status-${row.status.replace(' ', '_')}">${row.status.toUpperCase()}</td>
+            <td>${row.priority}</td>
+            <td>${row.location}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Fetch work orders error:', err);
+      }
+    }
+
+    // Load data initially and refresh every 30s
+    fetchAuditLogs();
+    fetchWorkOrders();
+    setInterval(() => {
+      fetchAuditLogs();
+      fetchWorkOrders();
+    }, 30000);
+  </script>
+
+
+  <script>
+    // Toggle panel visibility
+    function togglePanel(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    // Fetch and populate audit logs
+    async function fetchAuditLogs() {
+      try {
+        const res = await fetch('http://localhost:5000/api/auditlogs');
+        const data = await res.json();
+        const tbody = document.querySelector('#auditTable tbody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5">No recent activity</td></tr>';
+          return;
+        }
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${new Date(row.created_at).toLocaleString()}</td>
+            <td>${row.table_name}</td>
+            <td class="op-${row.operation}">${row.operation.toUpperCase()}</td>
+            <td>${row.train_number || '-'}</td>
+            <td>${row.title || row.description || '—'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Fetch audit logs error:', err);
+      }
+    }
+
+    // Fetch and populate work orders
+    async function fetchWorkOrders() {
+      try {
+        const res = await fetch('http://localhost:5000/api/workorders');
+        const data = await res.json();
+        const tbody = document.querySelector('#workOrdersTable tbody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6">No active work orders</td></tr>';
+          return;
+        }
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.wo_number}</td>
+            <td>${row.train_number || '-'}</td>
+            <td>${row.title}</td>
+            <td class="status-${row.status.replace(' ', '_')}">${row.status.toUpperCase()}</td>
+            <td>${row.priority}</td>
+            <td>${row.location}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Fetch work orders error:', err);
+      }
+    }
+
+    // 🟢 Load available trains into dropdown
+    async function loadTrainDropdown() {
+      try {
+        const res = await fetch('http://localhost:5000/api/trains');
+        const trains = await res.json();
+        const select = document.getElementById('trainDropdown');
+        select.innerHTML = '<option value="">All Trains</option>';
+        trains.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.train_number;
+          opt.textContent = t.train_number;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Failed to load train dropdown:', err);
+      }
+    }
+
+    // Fetch and populate inspection summary
+    async function fetchInspectionSummary(trainNumber = '', dateFilter = '', fileType = '') {
+      try {
+        const queryParams = new URLSearchParams();
+        if (trainNumber) queryParams.append('train_number', trainNumber);
+        if (dateFilter) queryParams.append('date', dateFilter);
+        if (fileType) queryParams.append('file_type', fileType);
+
+        const res = await fetch(`http://localhost:5000/api/inspections/list?${queryParams.toString()}`);
+        const data = await res.json();
+        const tbody = document.querySelector('#inspectionTable tbody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7">No inspection uploads found</td></tr>';
+          return;
+        }
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          const viewLink = row.filename
+            ? `<a href="http://localhost:5000/uploads/${encodeURIComponent(row.filename)}" target="_blank">🔗 View</a>`
+            : '—';
+          tr.innerHTML = `
+            <td>${row.train_number}</td>
+            <td>${new Date(row.inspection_date).toLocaleDateString()}</td>
+            <td>${row.shift || '-'}</td>
+            <td>${row.file_type || '-'}</td>
+            <td>${row.uploaded_by || '-'}</td>
+            <td>${row.status?.toUpperCase() || '-'}</td>
+            <td>${viewLink}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Fetch inspection summary error:', err);
+      }
+    }
+
+    // Apply filters
+    function applyInspectionFilter() {
+      const trainValue = document.getElementById('trainDropdown').value;
+      const dateValue = document.getElementById('dateFilter').value;
+      const fileType = document.getElementById('fileTypeDropdown').value;
+      fetchInspectionSummary(trainValue, dateValue, fileType);
+    }
+
+    // Reset filters
+    function resetInspectionFilter() {
+      document.getElementById('trainDropdown').value = '';
+      document.getElementById('fileTypeDropdown').value = '';
+      document.getElementById('dateFilter').value = '';
+      fetchInspectionSummary();
+    }
+
+    // ✅ Initialize dashboard on load
+    fetchAuditLogs();
+    fetchWorkOrders();
+    fetchInspectionSummary();
+    loadTrainDropdown();
+
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+      fetchAuditLogs();
+      fetchWorkOrders();
+      fetchInspectionSummary();
+    }, 30000);
+  </script>
+<!-- Leaflet Map Library -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map;
+let markers = {};
+
+function initMap() {
+  map = L.map('map').setView([36.7378, -119.7871], 7); // Central California
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+}
+
+async function fetchLiveStatus() {
+  try {
+    const res = await fetch('http://localhost:5000/api/livestatus');
+    const data = await res.json();
+
+    data.forEach(train => {
+      const { train_number, latitude, longitude, status } = train;
+      if (!latitude || !longitude) return;
+
+      const color = status === 'dwell' ? 'orange' :
+                    status === 'delayed' ? 'red' : 'green';
+
+      const marker = L.circleMarker([latitude, longitude], {
+        color,
+        radius: 8,
+        fillOpacity: 0.8
+      });
+
+      marker.bindPopup(`
+        <b>Train #${train_number}</b><br>
+        Status: ${status}<br>
+        <a href="#workOrdersPanel">📋 Work Orders</a><br>
+        <a href="#inspectionPanel">📁 Inspections</a>
+      `);
+
+      if (markers[train_number]) {
+        map.removeLayer(markers[train_number]);
+      }
+      markers[train_number] = marker.addTo(map);
+    });
+
+  } catch (err) {
+    console.error('Error fetching live map data:', err);
+  }
+}
+
+initMap();
+fetchLiveStatus();
+setInterval(fetchLiveStatus, 30000);
+</script>
+
+</body>
+</html>

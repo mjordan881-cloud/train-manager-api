@@ -1,0 +1,8 @@
+{
+  "train_number": "702",
+  "lead_loco": "2010",
+  "cars": ["9022", "9010", "9011", "9009", "9013", "9017"],
+  "cab_car": "90218",
+  "notes": "Classic 6-car bi-level consist",
+  "orientation": "push-pull"
+}

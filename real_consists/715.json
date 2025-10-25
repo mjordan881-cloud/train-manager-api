@@ -1,0 +1,8 @@
+{
+  "train_number": "715",
+  "lead_loco": "2003",
+  "cars": ["5003", "8014", "8001", "8808", "8017"],
+  "cab_car": "6962",
+  "notes": "Bakersfield turn set — cab car corrected (6962)",
+  "orientation": "push-pull"
+}

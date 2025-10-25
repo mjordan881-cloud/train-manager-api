@@ -1,0 +1,8 @@
+{
+  "train_number": "727",
+  "lead_loco": "2101",
+  "cars": ["8024", "8019", "8806"],
+  "cab_car": "8301",
+  "notes": "AM cycle set",
+  "orientation": "push-pull"
+}
